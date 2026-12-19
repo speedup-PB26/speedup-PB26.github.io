@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <base target="_top">
-    <title>Speed Up Pickleball Court</title>
+    <title>Court Booking</title>
+    <script src="config.js"></script>
     <link rel="icon" type="image/png" href="favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -57,6 +58,38 @@
       .booking-tab { background: transparent; border: none; border-bottom: 3px solid transparent; padding: 10px 20px; font-size: 14px; font-weight: 700; color: #6b6b6b; cursor: pointer; margin-bottom: -2px; transition: all 0.15s; letter-spacing: 0.03em; }
       .booking-tab:hover { color: #111111; }
       .booking-tab.active { color: #111111; border-bottom-color: #FC5600; }
+
+      /* ---- Open Play ---- */
+      .pill-op { background:#dff1e3; color:#1e6b34; border:2px solid #1e6b34; }
+      .slot-op { background:#dff1e3; color:#1e6b34; border:2px solid #1e6b34; box-sizing:border-box; cursor:pointer; }
+      .adv-slot-op { background:#dff1e3; color:#1e6b34; border:2px solid #1e6b34; cursor:default; }
+      .op-intro { font-size:14px; color:#555; margin:14px 0 4px; line-height:1.5; }
+      .op-list { display:grid; gap:12px; margin-top:12px; }
+      .op-day { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#6b6b6b; margin:10px 2px -2px; }
+      .op-card { background:#fff; border:1px solid #d9d9d9; border-radius:14px; padding:16px; display:grid; grid-template-columns:1fr auto; gap:12px 16px; align-items:center; }
+      .op-card.hl { outline:3px solid #FC5600; outline-offset:2px; }
+      .op-title { font-size:16px; font-weight:800; }
+      .op-when { font-size:14px; font-weight:700; margin-top:2px; }
+      .op-meta { font-size:13px; color:#555; margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+      .op-chip { display:inline-block; background:#f0f0f0; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#333; }
+      .op-chip.skill { background:#fff3ea; color:#D94A00; }
+      .op-note { font-size:13px; color:#555; margin-top:6px; }
+      .op-side { text-align:right; min-width:130px; }
+      .op-price { font-size:22px; font-weight:800; line-height:1; }
+      .op-price small { font-size:12px; font-weight:600; color:#6b6b6b; }
+      .op-spots { font-size:12px; font-weight:700; margin:8px 0 6px; }
+      .op-spots.low { color:#D94A00; } .op-spots.full { color:#777; }
+      .op-bar { height:6px; background:#e6e6e6; border-radius:999px; overflow:hidden; margin-bottom:10px; }
+      .op-bar > i { display:block; height:100%; background:#FC5600; }
+      .op-join { background:#111; color:#fff; border:none; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:800; cursor:pointer; width:100%; }
+      .op-join:hover { opacity:.9; }
+      .op-join.wait { background:#fff; color:#111; border:2px solid #111; }
+      .op-join:disabled { background:#cfcfcf; color:#777; cursor:default; border:none; }
+      .op-empty { background:#f5f5f5; border:1px dashed #bbb; border-radius:14px; padding:26px 16px; text-align:center; color:#555; font-size:14px; margin-top:12px; }
+      .op-sum { background:#f5f5f5; border:1px solid #d9d9d9; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.5; margin-bottom:14px; }
+      .op-sum b { display:block; font-size:15px; }
+      .op-totalrow { display:flex; justify-content:space-between; font-weight:800; font-size:16px; margin:4px 0 12px; }
+      @media (max-width: 560px) { .op-card { grid-template-columns:1fr; } .op-side { text-align:left; } }
       .booking-tab-panel { display: none; }
       .booking-tab-panel.active { display: block; }
 
@@ -321,7 +354,7 @@
 
     <header class="bb-header">
       <div class="bb-logo-row">
-        <img class="bb-logo-img" src="logo.png" alt="Speed Up Pickleball Court" />
+        <img class="bb-logo-img" id="tLogo" src="logo.png" alt="" />
       </div>
       <div class="bb-header-divider"></div>
     </header>
@@ -332,6 +365,7 @@
         <span class="bb-pill pill-held">Held</span>
         <span class="bb-pill pill-booked">Booked</span>
         <span class="bb-pill pill-closed">Closed</span>
+        <span class="bb-pill pill-op">Open Play</span>
         <span class="bb-pill pill-sel">Selected</span>
       </div>
 
@@ -347,6 +381,7 @@
       <div class="booking-tabs">
         <button class="booking-tab active" onclick="switchBookingTab('week', this)">&#128197; This Week</button>
         <button class="booking-tab" onclick="switchBookingTab('advance', this)">&#128336; Advance Booking</button>
+        <button class="booking-tab" id="opTabBtn" onclick="switchBookingTab('openplay', this)">&#127955; Open Play</button>
       </div>
 
       <div class="booking-tab-panel active" id="tab-week">
@@ -375,6 +410,11 @@
           </div>
         </div>
         <p class="bb-footer-note">Tap available slots to select. Same day only. Consecutive hours per court required.</p>
+      </div>
+
+      <div class="booking-tab-panel" id="tab-openplay">
+        <p class="op-intro"><strong>Open Play</strong> is for individual players. Join a session, pay your own share, and play with others. No need to bring a full group.</p>
+        <div class="op-list" id="opList"><div class="op-empty">Loading sessions...</div></div>
       </div>
 
       <div class="booking-tab-panel" id="tab-advance">
@@ -412,12 +452,12 @@
         <div class="bb-map-card">
           <div class="bb-card-header">
             <div class="bb-card-title">&#128205; Find Us</div>
-            <div class="bb-card-sub">Speed Up Pickleball Court</div>
+            <div class="bb-card-sub" id="tName"></div>
           </div>
-          <iframe class="bb-map-frame" src="https://maps.google.com/maps?q=10.373737559092874,123.92269169649647&output=embed&z=17" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe class="bb-map-frame" id="tMap" src="about:blank" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="bb-map-address">
-            &#128205; 9WFG+MW4, Mandaue, 6014 Cebu &nbsp;&middot;&nbsp;
-            <a href="https://maps.google.com/?q=10.373737559092874,123.92269169649647" target="_blank" rel="noopener noreferrer" style="color:#111111;font-weight:600;text-decoration:none;">Open in Maps &#8599;</a>
+            &#128205; <span id="tAddr"></span> &nbsp;&middot;&nbsp;
+            <a id="tMapLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#111111;font-weight:600;text-decoration:none;">Open in Maps &#8599;</a>
           </div>
         </div>
         <div class="bb-info-card">
@@ -437,7 +477,7 @@
               <span class="bb-info-icon">&#128222;</span>
               <div>
                 <div class="bb-info-label">Contact</div>
-                <div class="bb-info-value">09288287172</div>
+                <div class="bb-info-value" id="tPhone"></div>
                 <div class="bb-info-note">GCash payments also accepted at this number</div>
               </div>
             </div>
@@ -481,6 +521,49 @@
         </div>
       </section>
     </main>
+
+    <div class="bb-overlay" id="opOverlay">
+      <div class="bb-modal">
+        <button class="bb-modal-close" id="opCloseBtn" aria-label="Close">&#x2715;</button>
+        <div id="opStepForm">
+          <div class="bb-modal-title" id="opModalTitle">Join Open Play</div>
+          <p class="bb-modal-sub" id="opModalSub">Fill in your details to reserve your spot.</p>
+          <div class="op-sum" id="opSummary"></div>
+          <div class="bb-field-group">
+            <label class="bb-field-label" for="opName">Full name</label>
+            <input class="bb-input" type="text" id="opName" placeholder="Juan dela Cruz" autocomplete="name" />
+          </div>
+          <div class="bb-field-group">
+            <label class="bb-field-label" for="opPhone">Phone number</label>
+            <input class="bb-input" type="text" inputmode="numeric" id="opPhone" placeholder="09XXXXXXXXX" autocomplete="tel" />
+          </div>
+          <div class="bb-field-group">
+            <label class="bb-field-label" for="opEmail">Email address <span>(optional)</span></label>
+            <input class="bb-input" type="email" id="opEmail" placeholder="juan@email.com" autocomplete="email" />
+          </div>
+          <div class="bb-field-group">
+            <label class="bb-field-label" for="opSpots">Number of players</label>
+            <select class="bb-select" id="opSpots"></select>
+          </div>
+          <div class="op-totalrow"><span id="opTotalLabel">Total</span><span id="opTotal">&#8369;0</span></div>
+          <div class="bb-error-msg" id="opError"></div>
+          <div class="bb-modal-actions">
+            <button class="bb-cancel-btn" id="opCancelBtn">Cancel</button>
+            <button class="bb-confirm-btn" id="opConfirmBtn">Reserve my spot</button>
+          </div>
+        </div>
+        <div id="opStepDone" style="display:none;">
+          <div class="bb-success">
+            <div class="bb-success-icon">&#10003;</div>
+            <div class="bb-success-title" id="opDoneTitle"></div>
+            <p class="bb-success-sub">Your booking ID</p>
+            <div class="bb-booking-id" id="opDoneId"></div>
+            <p class="bb-gcash-note" id="opDoneNote"></p>
+            <button class="bb-confirm-btn" id="opDoneBtn" style="width:100%;margin-top:14px;">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <div class="bb-overlay" id="overlay">
       <div class="bb-modal">
@@ -604,7 +687,19 @@
       }
 
       // GAS API URL
-      var GAS_URL = 'https://script.google.com/macros/s/AKfycbzPRPNLzm3WSnuhLB59tMnw1nwIAMthyPkFnli8hm69O0HTwXQR-FzShkHJB3U-LtaKLA/exec';
+      var T = window.TENANT || {};
+      var GAS_URL = T.gasUrl;
+      (function applyTenant() {
+        var q = T.mapLat + ',' + T.mapLng;
+        function set(id, fn) { var el = document.getElementById(id); if (el) fn(el); }
+        document.title = T.name || 'Court Booking';
+        set('tLogo',    function(e){ e.alt = T.name || ''; });
+        set('tName',    function(e){ e.textContent = T.name || ''; });
+        set('tAddr',    function(e){ e.textContent = T.address || ''; });
+        set('tPhone',   function(e){ e.textContent = T.phone || ''; });
+        set('tMap',     function(e){ e.src = 'https://maps.google.com/maps?q=' + q + '&output=embed&z=17'; });
+        set('tMapLink', function(e){ e.href = 'https://maps.google.com/?q=' + q; });
+      })();
 
       function gasCall(fnName, params, onSuccess, onError) {
         var url = GAS_URL + '?fn=' + encodeURIComponent(fnName);
@@ -614,7 +709,8 @@
         fetch(url)
           .then(function(r) { return r.json(); })
           .then(function(data) {
-            if (data && data.error) { if (onError) onError({ message: data.error }); }
+            // {success:false, error} is a normal refusal the caller shows; a bare {error} is a server failure
+            if (data && data.error && data.success !== false) { if (onError) onError({ message: data.error }); }
             else { if (onSuccess) onSuccess(data); }
           })
           .catch(function(err) { if (onError) onError(err); });
@@ -873,6 +969,9 @@
         if (cell.status === 'closed') {
           return '<td style="' + tdStyle + '"><div style="' + divBase + 'background:repeating-linear-gradient(45deg,#e3e3e3,#e3e3e3 6px,#d6d6d6 6px,#d6d6d6 12px);font-size:' + fSub + ';color:#777777;font-weight:700;">Closed</div></td>';
         }
+        if (cell.status === 'openplay') {
+          return '<td style="' + tdStyle + '"><div class="slot-op" data-session="' + esc(cell.sessionId || '') + '" style="' + divBase + 'font-size:' + fSlot + ';font-weight:700;"><span>Open Play</span><span style="font-size:' + fSub + ';opacity:0.85;">Tap to join</span></div></td>';
+        }
         if (cell.status === 'held') {
           return '<td style="' + tdStyle + '"><div style="' + divBase + 'background:#f2b37c;border:2px dashed #FC5600;box-sizing:border-box;font-size:' + fSlot + ';color:#111111;font-weight:700;"><span>Held</span><span style="font-size:' + fSub + ';opacity:0.85;">Awaiting payment</span></div></td>';
         }
@@ -896,6 +995,7 @@
       function renderCell(cell) {
         if (!cell || !cell.visible) return '<td><div class="bb-slot">&mdash;</div></td>';
         if (cell.status === 'closed') return '<td><div class="bb-slot slot-closed">Closed<span class="bb-slot-sub">' + esc(cell.label||'') + '</span></div></td>';
+        if (cell.status === 'openplay') return '<td><div class="bb-slot slot-op" data-session="' + esc(cell.sessionId || '') + '">Open Play<span class="bb-slot-sub">Tap to join</span></div></td>';
         if (cell.status === 'held') return '<td><div class="bb-slot slot-held">Held<span class="bb-slot-sub">Awaiting payment</span></div></td>';
         if (cell.status === 'booked') return '<td><div class="bb-slot slot-booked">Booked<span class="bb-slot-sub">' + esc(cell.label) + '</span></div></td>';
         var sel = selectedSlots.indexOf(cell.slotValue) > -1;
@@ -908,6 +1008,9 @@
       function attachHandlers() {
         var container = document.getElementById('boardTable');
         if (!container) return;
+        container.querySelectorAll('.slot-op').forEach(function(el) {
+          el.addEventListener('click', function() { goToOpenPlay(el.dataset.session); });
+        });
         container.querySelectorAll('.slot-avail, .slot-selected').forEach(function(el) {
           el.addEventListener('click', function() { toggleSlot(el.dataset.slot, el.dataset.day, el.dataset.court); });
         });
@@ -1015,7 +1118,10 @@
             var isBooked = data.bookedSlots && data.bookedSlots.indexOf(slotValue) > -1;
             var isHeld   = data.heldSlots && data.heldSlots.indexOf(slotValue) > -1;
             var isSel    = advSelectedSlots.indexOf(slotValue) > -1;
-            if (isHeld) {
+            var isOp     = data.openPlaySlots && data.openPlaySlots.indexOf(slotValue) > -1;
+            if (isOp) {
+              html += '<div class="adv-slot adv-slot-op">Open Play<span class="adv-slot-sub">Join on Open Play tab</span></div>';
+            } else if (isHeld) {
               html += '<div class="adv-slot adv-slot-held">Held<span class="adv-slot-sub">Awaiting payment</span></div>';
             } else if (isBooked) {
               var bookerName = data.slotNames && data.slotNames[slotValue] ? data.slotNames[slotValue] : '';
@@ -1250,7 +1356,10 @@
         var det = slotsHtml(r.slots) + '<br>&#8369;' + r.total;
         if (r.state === 'paid')      return { cls: 'green', html: '<b>&#10003; Paid &mdash; confirmed</b>' + det + '<br>See you at the court!' };
         if (r.state === 'verifying') return { cls: 'blue',  html: '<b>Proof received</b>Thanks! We are verifying your GCash payment. This usually takes a few minutes.<br>' + det };
-        if (r.state === 'awaiting')  return { cls: 'amber', html: '<b>Awaiting payment</b>Your slot is held for about ' + r.minutesLeft + ' more minute' + (r.minutesLeft === 1 ? '' : 's') + '. Send GCash payment and submit your proof to keep it.<br>' + det + '<br><button class="bb-confirm-btn" id="cmbPayBtn" style="margin-top:10px;width:100%;">Pay now / send proof</button>' };
+        if (r.state === 'awaiting')  return { cls: 'amber', html: '<b>Awaiting payment</b>Your ' + (r.kind === 'openplay' ? 'spot' : 'slot') + ' is held for about ' + r.minutesLeft + ' more minute' + (r.minutesLeft === 1 ? '' : 's') + '. Send GCash payment and submit your proof to keep it.<br>' + det + '<br><button class="bb-confirm-btn" id="cmbPayBtn" style="margin-top:10px;width:100%;">Pay now / send proof</button>' };
+        if (r.state === 'waitlist')  return { cls: 'blue',  html: '<b>On the waitlist' + (r.position ? ' (#' + r.position + ')' : '') + '</b>You are not charged yet. If a spot opens up, we will contact you' + (r.contactNumber ? ' (questions: ' + esc(r.contactNumber) + ')' : '') + '.<br>' + det };
+        if (r.state === 'refund')    return { cls: 'amber', html: '<b>Session cancelled</b>This Open Play session was cancelled. Your payment will be refunded. Please contact us if you have not heard from us.<br>' + det };
+        if (r.state === 'refunded')  return { cls: 'gray',  html: '<b>Refunded</b>This Open Play session was cancelled and your payment was refunded.' };
         if (r.state === 'released')  return { cls: 'gray',  html: '<b>Booking released</b>This booking was cancelled or the payment hold ran out. You can book again anytime.' };
         return { cls: 'amber', html: '<b>Reserved</b>Please pay on arrival.<br>' + det };
       }
@@ -1272,6 +1381,7 @@
               holdMinutes: r.minutesLeft, resumed: true });
           });
           if (r.state === 'paid' || r.state === 'released') { try { localStorage.removeItem('suPending'); } catch(e) {} }
+          if (r.kind === 'openplay' && r.state === 'awaiting') { /* resume uses the same payment screen */ }
         }, function() {
           btn.disabled = false; btn.textContent = 'Check status';
           res.className = 'cmb-res gray'; res.innerHTML = 'Could not check right now. Please try again.';
@@ -1279,7 +1389,7 @@
       }
       document.getElementById('cmbBtn').addEventListener('click', checkMyBooking);
 
-      var STATE_LABEL = { paid: 'Paid', verifying: 'Proof received', awaiting: 'Awaiting payment', reserved: 'Reserved', released: 'Released' };
+      var STATE_LABEL = { paid: 'Paid', verifying: 'Proof received', awaiting: 'Awaiting payment', reserved: 'Reserved', released: 'Released', waitlist: 'Waitlist', refund: 'Refund due', refunded: 'Refunded' };
       document.getElementById('cmbForgot').addEventListener('click', function() {
         var box = document.getElementById('cmbFind');
         box.style.display = box.style.display === 'block' ? 'none' : 'block';
@@ -1418,7 +1528,7 @@
         var weatherSlots = document.getElementById('weatherSlots');
         if (weatherSlots) { weatherSlots.style.flexWrap = 'nowrap'; weatherSlots.style.overflowX = 'auto'; }
         var legend = document.querySelector('.bb-legend');
-        if (legend) legend.style.flexWrap = 'nowrap';
+        if (legend) { legend.style.flexWrap = 'wrap'; legend.style.justifyContent = 'center'; }
         var tabsContainer = document.querySelector('.booking-tabs');
         if (tabsContainer) tabsContainer.style.flexWrap = 'nowrap';
         var lower   = document.querySelector('.bb-lower');
@@ -1431,9 +1541,126 @@
         if (bookBtn) bookBtn.style.flex = '1';
       })();
 
+
+      // ================= OPEN PLAY =================
+      var opSessions = [], opCurrent = null, opWaitlist = false, opHighlight = '';
+      function opMoney(n) { return n > 0 ? '&#8369;' + n : 'Free'; }
+      function loadOpenPlay() {
+        gasCall('getOpenPlaySessions', null, function(d) { opSessions = (d && d.sessions) || []; renderOpenPlay(); }, function() {});
+      }
+      function renderOpenPlay() {
+        var el = document.getElementById('opList');
+        if (!opSessions.length) { el.innerHTML = '<div class="op-empty">No Open Play sessions are scheduled right now.<br>Check back soon!</div>'; return; }
+        var html = '', lastDay = '';
+        opSessions.forEach(function(s) {
+          if (s.dateLabel !== lastDay) { html += '<div class="op-day">' + esc(s.dateLabel) + '</div>'; lastDay = s.dateLabel; }
+          var taken = s.max - s.spotsLeft, pct = s.max ? Math.round(taken / s.max * 100) : 0;
+          var full = s.spotsLeft === 0;
+          var spotsTxt = full ? 'Full' + (s.waitlist ? ' &middot; ' + s.waitlist + ' on waitlist' : '') : s.spotsLeft + ' of ' + s.max + ' spots left';
+          var cls = full ? 'full' : (s.spotsLeft <= Math.max(2, Math.floor(s.max / 4)) ? 'low' : '');
+          var btn = s.started ? '<button class="op-join" disabled>In progress</button>'
+            : full ? '<button class="op-join wait" data-op="' + esc(s.id) + '" data-wait="1">Join waitlist</button>'
+            : '<button class="op-join" data-op="' + esc(s.id) + '">Join &middot; ' + opMoney(s.price).replace('&#8369;', '&#8369;') + '</button>';
+          html += '<div class="op-card' + (opHighlight === s.id ? ' hl' : '') + '" id="opc-' + esc(s.id) + '">' +
+            '<div><div class="op-title">' + esc(s.title) + '</div>' +
+            '<div class="op-when">' + esc(s.timeLabel) + '</div>' +
+            '<div class="op-meta"><span class="op-chip skill">' + esc(s.skill) + '</span><span class="op-chip">' + esc(s.courts.join(' + ')) + '</span></div>' +
+            (s.note ? '<div class="op-note">' + esc(s.note) + '</div>' : '') + '</div>' +
+            '<div class="op-side"><div class="op-price">' + opMoney(s.price) + (s.price > 0 ? ' <small>/ player</small>' : '') + '</div>' +
+            '<div class="op-spots ' + cls + '">' + spotsTxt + '</div><div class="op-bar"><i style="width:' + pct + '%"></i></div>' + btn + '</div></div>';
+        });
+        el.innerHTML = html;
+        el.querySelectorAll('[data-op]').forEach(function(b) {
+          b.addEventListener('click', function() { openOp(b.dataset.op, b.dataset.wait === '1'); });
+        });
+      }
+      function goToOpenPlay(id) {
+        opHighlight = id || '';
+        switchBookingTab('openplay', document.getElementById('opTabBtn'));
+        renderOpenPlay();
+        var c = document.getElementById('opc-' + id);
+        if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function() { opHighlight = ''; renderOpenPlay(); }, 4000);
+      }
+      function opSessionById(id) { for (var i = 0; i < opSessions.length; i++) if (opSessions[i].id === id) return opSessions[i]; return null; }
+      function opUpdateTotal() {
+        if (!opCurrent) return;
+        var n = Number(document.getElementById('opSpots').value) || 1;
+        document.getElementById('opTotal').innerHTML = opWaitlist ? opMoney(opCurrent.price * n) + ' <small style="font-weight:600;color:#6b6b6b;">(pay only if a spot opens)</small>' : opMoney(opCurrent.price * n);
+      }
+      function openOp(id, wait) {
+        var s = opSessionById(id); if (!s) return;
+        opCurrent = s; opWaitlist = !!wait;
+        document.getElementById('opModalTitle').textContent = wait ? 'Join the waitlist' : 'Join Open Play';
+        document.getElementById('opModalSub').textContent = wait ? 'This session is full. Leave your details and we will contact you if a spot opens.' : 'Fill in your details to reserve your spot.';
+        document.getElementById('opSummary').innerHTML = '<b>' + esc(s.title) + '</b>' + esc(s.dateLabel) + ' &middot; ' + esc(s.timeLabel) + '<br>' + esc(s.courts.join(' + ')) + ' &middot; ' + esc(s.skill) + '<br>' + opMoney(s.price) + (s.price > 0 ? ' per player' : '');
+        var max = wait ? 4 : Math.max(1, Math.min(4, s.spotsLeft)), opts = '';
+        for (var i = 1; i <= max; i++) opts += '<option value="' + i + '">' + i + ' player' + (i > 1 ? 's' : '') + '</option>';
+        document.getElementById('opSpots').innerHTML = opts;
+        ['opName', 'opPhone', 'opEmail'].forEach(function(x) { document.getElementById(x).value = ''; });
+        document.getElementById('opError').style.display = 'none';
+        document.getElementById('opStepForm').style.display = 'block';
+        document.getElementById('opStepDone').style.display = 'none';
+        var b = document.getElementById('opConfirmBtn'); b.disabled = false; b.textContent = wait ? 'Join waitlist' : (s.price > 0 ? 'Reserve my spot' : 'Join session');
+        opUpdateTotal();
+        document.getElementById('opOverlay').classList.add('open');
+        document.getElementById('opName').focus();
+      }
+      function closeOp() { document.getElementById('opOverlay').classList.remove('open'); }
+      function opShowError(m) { var e = document.getElementById('opError'); e.textContent = m; e.style.display = 'block'; }
+      function submitOp() {
+        if (!opCurrent) return;
+        var name = document.getElementById('opName').value.trim(), phone = document.getElementById('opPhone').value.trim();
+        var email = document.getElementById('opEmail').value.trim(), spots = Number(document.getElementById('opSpots').value) || 1;
+        document.getElementById('opError').style.display = 'none';
+        if (name.length < 2) { opShowError('Please enter your full name.'); return; }
+        if (phone.replace(/\D/g, '').length < 7) { opShowError('Please enter a valid phone number.'); return; }
+        if (email && email.indexOf('@') < 0) { opShowError('That email does not look right.'); return; }
+        var btn = document.getElementById('opConfirmBtn'), label = btn.textContent;
+        btn.disabled = true; btn.innerHTML = '<span class="bb-spinner"></span>Saving...';
+        gasCall('joinOpenPlay', { sessionId: opCurrent.id, name: name, phone: phone, email: email, spots: spots, waitlist: opWaitlist }, function(r) {
+          if (!r || !r.success) {
+            btn.disabled = false; btn.textContent = label;
+            opShowError((r && r.error) || 'Something went wrong. Please try again.');
+            loadOpenPlay();
+            return;
+          }
+          loadOpenPlay(); loadBoard();
+          if (r.state === 'awaiting') {
+            closeOp();
+            document.getElementById('overlay').classList.add('open');
+            showSuccess({ bookingId: r.signupId, phone: phone, paymentMethod: 'GCash', total: r.total, gcashNumber: r.gcashNumber,
+              qrImageUrl: r.qrImageUrl, contactNumber: r.contactNumber, holdMinutes: r.holdMinutes });
+            document.getElementById('successTitle').textContent = 'Spot reserved!';
+            return;
+          }
+          document.getElementById('opStepForm').style.display = 'none';
+          document.getElementById('opStepDone').style.display = 'block';
+          document.getElementById('opDoneId').textContent = r.signupId;
+          lastBooking = { id: r.signupId, phone: phone };
+          if (r.state === 'waitlist') {
+            document.getElementById('opDoneTitle').textContent = 'You are on the waitlist';
+            document.getElementById('opDoneNote').textContent = 'Position #' + (r.position || 1) + '. You have not been charged. If a spot opens up we will contact you' + (r.contactNumber ? ' (questions: ' + r.contactNumber + ')' : '') + '. Use "Check my booking" with this ID to see updates.';
+          } else {
+            document.getElementById('opDoneTitle').textContent = 'You are in!';
+            document.getElementById('opDoneNote').textContent = 'Your spot is confirmed. Save your Booking ID and see you at the court.';
+          }
+        }, function() { btn.disabled = false; btn.textContent = label; opShowError('Connection error. Please try again.'); });
+      }
+      document.getElementById('opSpots').addEventListener('change', opUpdateTotal);
+      document.getElementById('opCloseBtn').addEventListener('click', closeOp);
+      document.getElementById('opCancelBtn').addEventListener('click', closeOp);
+      document.getElementById('opDoneBtn').addEventListener('click', closeOp);
+      document.getElementById('opConfirmBtn').addEventListener('click', function() {
+        if (isMobile()) { document.activeElement.blur(); setTimeout(submitOp, 100); } else { submitOp(); }
+      });
+      document.getElementById('opOverlay').addEventListener('click', function(e) { if (e.target === this) closeOp(); });
+
       loadBoard();
+      loadOpenPlay();
       loadWeather();
       setInterval(loadBoard, 5000);
+      setInterval(loadOpenPlay, 20000);
     </script>
   </div>
   </body>
