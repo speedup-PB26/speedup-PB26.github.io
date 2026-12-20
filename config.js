@@ -6,9 +6,14 @@
 window.TENANT = {
   name:    'Speed Up Pickleball Court',
   phone:   '09288287172',
-  address: '9WFG+MW4, Mandaue, 6014 Cebu',
-  mapLat:  10.373737559092874,
-  mapLng:  123.92269169649647,
+  address: 'NS Road, Mandaue, Cebu',
+  mapsUrl: 'https://maps.google.com/maps?cid=3557215371473907598',   // the Google Maps listing
+  mapLat:  10.37590949704417,
+  mapLng:  123.92702955889558,
+  // Social links shown in Court Info (add more lines like this; they appear as buttons)
+  socials: [
+    { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61595399939902' }
+  ],
   // Paste the client's Apps Script web app URL (ends in /exec)
   // Pop-up shown the first time someone opens the site (and from the "Good to know" link).
   // Change version to '2' to show it again to everyone. Delete this whole block for no pop-up.
