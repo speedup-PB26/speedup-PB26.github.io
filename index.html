@@ -511,19 +511,26 @@
                 <div class="bb-info-note">GCash payments also accepted at this number</div>
               </div>
             </div>
+            <div class="bb-info-row" id="socialRow" style="display:none;">
+              <span class="bb-info-icon">&#128279;</span>
+              <div>
+                <div class="bb-info-label">Follow us</div>
+                <div id="socialLinks" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+              </div>
+            </div>
             <div class="bb-info-row">
               <span class="bb-info-icon">&#127949;</span>
               <div>
                 <div class="bb-info-label">Parking Advisory</div>
-                <div class="bb-info-value">Motorcycle recommended</div>
-                <div class="bb-info-note">Parking is very limited &mdash; we cannot guarantee car parking.</div>
+                <div class="bb-info-value">Motorcycle highly advised</div>
+                <div class="bb-info-note">The road leading to the court is small, so we highly advise coming by motorcycle.</div>
               </div>
             </div>
             <div class="bb-info-row">
               <span class="bb-info-icon">&#128184;</span>
               <div>
                 <div class="bb-info-label">Pricing (per court)</div>
-                <div class="bb-pricing-grid" style="grid-template-columns:1fr 1fr;">
+                <div class="bb-pricing-grid" id="pricingGrid" style="grid-template-columns:1fr 1fr;">
                   <div class="bb-price-pill"><div class="bb-price-hrs">6 AM &ndash; 4 PM</div><div class="bb-price-amt">&#8369;400</div><div class="bb-price-note">per hour</div></div>
                   <div class="bb-price-pill"><div class="bb-price-hrs">4 PM &ndash; 6 AM</div><div class="bb-price-amt">&#8369;450</div><div class="bb-price-note">per hour</div></div>
                 </div>
@@ -728,7 +735,17 @@
         set('tAddr',    function(e){ e.textContent = T.address || ''; });
         set('tPhone',   function(e){ e.textContent = T.phone || ''; });
         set('tMap',     function(e){ e.src = 'https://maps.google.com/maps?q=' + q + '&output=embed&z=17'; });
-        set('tMapLink', function(e){ e.href = 'https://maps.google.com/?q=' + q; });
+        set('tMapLink', function(e){ e.href = T.mapsUrl || ('https://maps.google.com/?q=' + q); });
+        var soc = (T.socials || []).filter(function(x){ return x && /^https?:\/\//i.test(x.url || ''); });
+        if (soc.length) {
+          set('socialRow', function(e){ e.style.display = ''; });
+          set('socialLinks', function(e){
+            e.innerHTML = soc.map(function(x){
+              var n = String(x.name || 'Link').replace(/[<>&"]/g, '');
+              return '<a href="' + encodeURI(x.url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 12px;border:1px solid #111;border-radius:999px;font-size:13px;font-weight:600;color:#111;text-decoration:none;">' + n + ' &#8599;</a>';
+            }).join('');
+          });
+        }
       })();
 
       function gasCall(fnName, params, onSuccess, onError) {
@@ -923,7 +940,17 @@
         });
       }
 
+      function renderPricing() {
+        var el = document.getElementById('pricingGrid'); if (!el) return;
+        var df = RATES.dayFrom, nf = RATES.nightFrom;
+        function pill(a, b, amt) { return '<div class="bb-price-pill"><div class="bb-price-hrs">' + a + ' &ndash; ' + b + '</div><div class="bb-price-amt">&#8369;' + amt + '</div><div class="bb-price-note">per hour</div></div>'; }
+        if (RATES.day === RATES.night) { el.style.gridTemplateColumns = '1fr'; el.innerHTML = pill('Any time', '', RATES.day).replace(' &ndash; ', ''); return; }
+        el.style.gridTemplateColumns = '1fr 1fr';
+        el.innerHTML = pill(fmtHr12(df).replace(':00',''), fmtHr12(nf).replace(':00',''), RATES.day) + pill(fmtHr12(nf).replace(':00',''), fmtHr12(df).replace(':00',''), RATES.night);
+      }
+
       function renderHoursInfo(data) {
+        renderPricing();
         var el = document.getElementById('hoursInfo'); if (!el || !data.weekly) return;
         var names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], order = [1,2,3,4,5,6,0], groups = [];
         order.forEach(function(d) {
